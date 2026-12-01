@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Before a push to main, runs the SDKs from this checkout against the local
+# stack (make e2e-live): the stack is started if needed and its render quota is
+# reset, so nothing runs against production. Enable with `make hooks`.
+# Skip once with `git push --no-verify`.
+set -euo pipefail
+
+to_main=false
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+  [ "$remote_ref" = refs/heads/main ] && [ "$local_sha" != 0000000000000000000000000000000000000000 ] && to_main=true
+done
+$to_main || exit 0
+
+echo "pre-push: SDK e2e against the local stack (make e2e-live)"
+make -C "$(git rev-parse --show-toplevel)" e2e-live

@@ -30,10 +30,10 @@ for (const vector of contract.vectors) {
   else assert.throws(verify, vector.name)
 }
 
-const live = ['TEMBUILDER_API_KEY', 'TEMBUILDER_BASE_URL', 'TEMBUILDER_SMOKE_TEMPLATE', 'TEMBUILDER_PARAMETER_TEMPLATE'].every((name) => process.env[name])
+const live = ['TEMBUILDER_API_KEY', 'TEMBUILDER_BASE_URL', 'TEMBUILDER_SMOKE_TEMPLATE'].every((name) => process.env[name])
 if (!live) {
   assert.ok(process.env.REQUIRE_LIVE !== '1', 'REQUIRE_LIVE=1 but the live environment is not set')
-  console.log('live API: skipped (TEMBUILDER_API_KEY, TEMBUILDER_BASE_URL, TEMBUILDER_SMOKE_TEMPLATE, TEMBUILDER_PARAMETER_TEMPLATE not set)')
+  console.log('live API: skipped (TEMBUILDER_API_KEY, TEMBUILDER_BASE_URL, TEMBUILDER_SMOKE_TEMPLATE not set)')
   console.log('node e2e ok')
   process.exit(0)
 }
@@ -74,31 +74,33 @@ step('render log contains it')
 const page = await client.renders.list({ template_id: template.id, per_page: 20 })
 assert.ok(page.data.some((render) => render.id === status.render_id))
 
-const parameterCases = JSON.parse(readFileSync(process.env.PARAMETER_CASES, 'utf8'))
-const parameterTemplate = await client.templates.get(process.env.TEMBUILDER_PARAMETER_TEMPLATE)
-assert.ok(parameterTemplate.published_versions.length > 0, 'parameter template has no published version')
-const parameterVersion = parameterTemplate.published_versions.at(-1)
-const isPdf = (file) => new TextDecoder().decode(file.bytes.slice(0, 5)) === '%PDF-'
+if (process.env.TEMBUILDER_PARAMETER_TEMPLATE) {
+  const parameterCases = JSON.parse(readFileSync(process.env.PARAMETER_CASES, 'utf8'))
+  const parameterTemplate = await client.templates.get(process.env.TEMBUILDER_PARAMETER_TEMPLATE)
+  assert.ok(parameterTemplate.published_versions.length > 0, 'parameter template has no published version')
+  const parameterVersion = parameterTemplate.published_versions.at(-1)
+  const isPdf = (file) => new TextDecoder().decode(file.bytes.slice(0, 5)) === '%PDF-'
 
-const renderWith = (parameters) =>
-  client.renders.createAndWait({ template_id: parameterTemplate.id, version: parameterVersion, parameters }, { timeoutMs: 180_000, pollIntervalMs: 2_000 })
+  const renderWith = (parameters) =>
+    client.renders.createAndWait({ template_id: parameterTemplate.id, version: parameterVersion, parameters }, { timeoutMs: 180_000, pollIntervalMs: 2_000 })
 
-for (const { name, parameters } of [
-  { name: 'every parameter type renders (text, number, boolean, array, nested object)', parameters: parameterCases.valid },
-  ...parameterCases.accepted,
-]) {
-  step(name)
-  assert.ok(isPdf(await client.renders.download(await renderWith(parameters))), name)
-}
+  for (const { name, parameters } of [
+    { name: 'every parameter type renders (text, number, boolean, array, nested object)', parameters: parameterCases.valid },
+    ...parameterCases.accepted,
+  ]) {
+    step(name)
+    assert.ok(isPdf(await client.renders.download(await renderWith(parameters))), name)
+  }
 
-for (const { name, parameters, detail } of parameterCases.rejected) {
-  step(`rejected: ${name}`)
-  await assert.rejects(
-    renderWith(parameters),
-    (error) => error instanceof APIError && error.status === 400 && error.code === 'COMMON_VALIDATION' && error.details.includes(detail),
-    `${name}: want 400 COMMON_VALIDATION with ${detail}`,
-  )
-}
+  for (const { name, parameters, detail } of parameterCases.rejected) {
+    step(`rejected: ${name}`)
+    await assert.rejects(
+      renderWith(parameters),
+      (error) => error instanceof APIError && error.status === 400 && error.code === 'COMMON_VALIDATION' && error.details.includes(detail),
+      `${name}: want 400 COMMON_VALIDATION with ${detail}`,
+    )
+  }
+} else step('parameter scenarios: skipped (TEMBUILDER_PARAMETER_TEMPLATE not set)')
 
 step('typed errors: unknown template is 404, bad key is 401')
 await assert.rejects(client.templates.get('e2e-template-that-does-not-exist'), (error) => error instanceof APIError && error.status === 404)

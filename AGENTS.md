@@ -13,5 +13,5 @@ Before starting a matching workflow, load the relevant local skill:
 - `public-api` for any API change: syncing the contract, regenerating,
   wrapping new operations, verifying and releasing.
 
-`make all` must pass before any change is done; with a local stack running,
-also `make e2e-live`.
+`make all` must pass before any change is done; also `make e2e-live` (it
+starts the local stack if needed). Never run live tests against production.

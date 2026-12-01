@@ -50,6 +50,7 @@ Never edit the copy or the generated directories (`node/src/generated`,
    hand-written files** (`gh pr diff <n> --name-only`): a sync run before that
    guard existed once dropped them silently. Merging feeds release-please
    (one release PR for every changed SDK); releases publish and then verify
-   the published packages against production.
+   the published packages install from their registries. Live rendering runs
+   only against the local stack (`make e2e-live`, the pre-push hook).
 5. Hand off to `tembuilder-wa/.agents/skills/public-api` for the API reference
    docs.

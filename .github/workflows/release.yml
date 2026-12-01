@@ -7,7 +7,9 @@ name: Release
 # Every SDK is checked twice as a user would get it (e2e/run.sh):
 #   1. before publishing: the built package installed into a fresh app;
 #   2. after publishing: the exact released version installed from npm, PyPI
-#      or the Go proxy into a fresh app, rendering a real PDF on production with a dedicated test project key.
+#      or the Go proxy into a fresh app (offline checks only).
+# Live rendering is never tested against production: it runs against the
+# developer's local stack before a push to main (.githooks/pre-push).
 on:
   push:
     branches: [main]
@@ -93,13 +95,12 @@ jobs:
         run: GOPROXY=https://proxy.golang.org go list -m "github.com/${{ github.repository }}/go@v${VERSION}"
 
   verify:
-    name: Published ${{ matrix.sdk }} works on production
+    name: Published ${{ matrix.sdk }} installs from its registry
     needs: [release-please, npm, pypi, go]
     # Runs for each SDK that was published in this release, even when another
     # SDK in the same push was skipped.
     if: ${{ always() && !cancelled() && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
-    environment: production
     strategy:
       fail-fast: false
       matrix:
@@ -130,12 +131,3 @@ jobs:
           go-version: stable
       - if: steps.released.outputs.version != ''
         run: ./e2e/run.sh "${{ matrix.sdk }}" "${{ steps.released.outputs.version }}"
-        env:
-          # Temporary kill switch while the smoke workspace is out of render
-          # quota: set the production variable SMOKE_SKIP_LIVE=1 to run only the
-          # offline checks; delete it to restore the live render checks.
-          REQUIRE_LIVE: ${{ vars.SMOKE_SKIP_LIVE == '1' && '0' || '1' }}
-          TEMBUILDER_API_KEY: ${{ vars.SMOKE_SKIP_LIVE != '1' && secrets.SMOKE_API_KEY || '' }}
-          TEMBUILDER_BASE_URL: ${{ vars.SMOKE_BASE_URL }}
-          TEMBUILDER_SMOKE_TEMPLATE: ${{ vars.SMOKE_TEMPLATE }}
-          TEMBUILDER_PARAMETER_TEMPLATE: ${{ vars.SMOKE_PARAMETER_TEMPLATE }}

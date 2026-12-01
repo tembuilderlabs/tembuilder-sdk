@@ -1,5 +1,5 @@
 # One entry point for every check CI runs. See CONTRIBUTING.md.
-.PHONY: install sync-spec check-spec generate check-drift lint test conformance build breaking e2e e2e-live e2e-published all
+.PHONY: install sync-spec check-spec generate check-drift lint test conformance build breaking e2e e2e-live e2e-live-published e2e-published hooks all
 
 install:
 	pnpm install --frozen-lockfile
@@ -70,11 +70,25 @@ breaking:
 e2e:
 	./e2e/run.sh all local
 
-# e2e against a running stack: loads the git-ignored .env.smoke and fails
-# instead of skipping when the live flow cannot run.
+# e2e against the local stack (never production): scripts/prepare-local-stack.sh
+# starts the stack if needed, resets the local render quota and loads the
+# git-ignored .env.smoke; a live flow that cannot run fails instead of skipping.
 e2e-live:
-	@test -f .env.smoke || (echo ".env.smoke is missing: see CONTRIBUTING.md" && exit 1)
-	set -a && . ./.env.smoke && set +a && REQUIRE_LIVE=1 ./e2e/run.sh all local
+	./scripts/prepare-local-stack.sh ./e2e/run.sh all local
+
+# The SDK versions users already installed (npm, PyPI, Go proxy) against the
+# local stack: catches a backend change that would break existing apps. The
+# tembuilder-be pre-push hook runs this.
+e2e-live-published:
+	./scripts/prepare-local-stack.sh sh -c '\
+	  ./e2e/run.sh node $(or $(NODE_VERSION),latest) && \
+	  ./e2e/run.sh python $(or $(PYTHON_VERSION),latest) && \
+	  ./e2e/run.sh go $(or $(GO_VERSION),latest)'
+
+# Enables .githooks (pre-push runs make e2e-live before a push to main).
+hooks:
+	git config core.hooksPath .githooks
+	@echo "core.hooksPath set to .githooks"
 
 # Same apps against what npm, PyPI and the Go proxy serve. Versions are
 # independent per SDK: NODE_VERSION, PYTHON_VERSION, GO_VERSION (default latest).

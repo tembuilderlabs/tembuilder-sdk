@@ -104,7 +104,11 @@ func live(ctx context.Context) {
 	page := must(client.Renders.List(ctx, tembuilder.ListRendersParams{TemplateId: &template.Id, PerPage: tembuilder.Ptr(int32(20))}))
 	check(slices.ContainsFunc(page.Data, func(render tembuilder.Render) bool { return render.Id == status.RenderId }), "render log does not contain the render")
 
-	liveParameters(ctx, client)
+	if os.Getenv("TEMBUILDER_PARAMETER_TEMPLATE") != "" {
+		liveParameters(ctx, client)
+	} else {
+		step("parameter scenarios: skipped (TEMBUILDER_PARAMETER_TEMPLATE not set)")
+	}
 
 	step("typed errors: unknown template is 404, bad key is 401")
 	var apiErr *tembuilder.APIError
@@ -155,10 +159,10 @@ func liveParameters(ctx context.Context, client *tembuilder.Client) {
 
 func main() {
 	offline()
-	for _, name := range []string{"TEMBUILDER_API_KEY", "TEMBUILDER_BASE_URL", "TEMBUILDER_SMOKE_TEMPLATE", "TEMBUILDER_PARAMETER_TEMPLATE"} {
+	for _, name := range []string{"TEMBUILDER_API_KEY", "TEMBUILDER_BASE_URL", "TEMBUILDER_SMOKE_TEMPLATE"} {
 		if os.Getenv(name) == "" {
 			check(os.Getenv("REQUIRE_LIVE") != "1", "REQUIRE_LIVE=1 but %s is not set", name)
-			fmt.Println("live API: skipped (TEMBUILDER_API_KEY, TEMBUILDER_BASE_URL, TEMBUILDER_SMOKE_TEMPLATE, TEMBUILDER_PARAMETER_TEMPLATE not set)")
+			fmt.Println("live API: skipped (TEMBUILDER_API_KEY, TEMBUILDER_BASE_URL, TEMBUILDER_SMOKE_TEMPLATE not set)")
 			fmt.Println("go e2e ok")
 			return
 		}

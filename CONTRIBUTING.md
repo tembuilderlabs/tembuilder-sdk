@@ -50,7 +50,8 @@ project outside the repository, installs the SDK into it and runs the app:
 
 ```bash
 make e2e                                   # packages built from this checkout
-make e2e-live                              # same, rendering against .env.smoke
+make e2e-live                              # same, rendering against the local stack
+make e2e-live-published                    # released versions against the local stack
 make e2e-published                         # latest from npm, PyPI and the Go proxy
 make e2e-published NODE_VERSION=0.2.0      # an exact released version
 ./e2e/run.sh python 0.2.0                  # one SDK
@@ -63,13 +64,31 @@ renders real PDFs: account, template input, list, render, wait, download
 through the signed `file_url` and through the API, render log, 404/401 errors,
 and the parameter scenarios of `contract/parameters.json` (every parameter
 type, defaults only, a wrongly typed parameter that must fail).
-`REQUIRE_LIVE=1` makes a missing live environment fail. For a local stack,
-keep those variables in the git-ignored `.env.smoke` and run `make e2e-live`.
+`REQUIRE_LIVE=1` makes a missing live environment fail.
 
-`TEMBUILDER_PARAMETER_TEMPLATE` is the slug of `e2e/parameter-template`
-imported into the smoke project (Templates → Import, then publish):
-`./e2e/build-parameter-template.sh` packs it into that ZIP. On GitHub it is
-the `SMOKE_PARAMETER_TEMPLATE` variable of the `production` environment.
+Live rendering never runs against production, so it never depends on a
+production plan or quota. It runs against the local stack of the sibling
+`tembuilder-be` checkout (`BE_DIR`, default `../tembuilder-be`): copy
+`.env.smoke.example` to the git-ignored `.env.smoke` and fill in a key created
+in the local app. `make e2e-live` and `make e2e-live-published` first run
+`scripts/prepare-local-stack.sh`, which starts whatever is not running
+(`tembuilder-be/script/local-public-api.sh ensure`: the port-forwards `make dev`
+keeps, or `make dev` itself in the background, plus the host renderer of
+`tembuilder-wa`), resets the key's workspace render quota in the local
+database and checks the smoke template is published. The parameter template is
+optional: until it is imported, the parameter scenarios are skipped with a
+warning instead of blocking the push.
+
+`make hooks` enables `.githooks/pre-push`: a push to `main` first runs
+`make e2e-live`. The `tembuilder-be` pre-push hook runs
+`make e2e-live-published`, so a backend change that would break an app built
+on an already released SDK is caught before it reaches `main`. Skip once with
+`git push --no-verify`.
+
+`TEMBUILDER_PARAMETER_TEMPLATE` (optional) is the slug of
+`e2e/parameter-template` imported into the local project of the `.env.smoke`
+key (Templates → Import, then publish): `./e2e/build-parameter-template.sh`
+packs it into that ZIP.
 
 ## Pinned generators
 
@@ -90,18 +109,13 @@ workflow publishes from CI (npm with provenance, PyPI via trusted
 publishing). Nothing is published from a laptop.
 
 Each release runs `e2e/run.sh <sdk> local` before publishing, then installs
-the exact released version from its registry into a fresh app and renders a
-real PDF on production (`verify` job, `production` environment, a key scoped
-to a test project). The production smoke workflow does the same with the
-latest published versions after every production deploy of a backend service
-or the renderer; run it by hand after infrastructure changes no deploy carries.
+the exact released version from its registry into a fresh app and runs its
+offline checks (`verify` job). Rendering was already verified against the
+local stack by the pre-push hook.
 
 ## Spec sync setup
 
-CI reads the private backend, the sync PR must trigger CI, and production
-deploys of `tembuilder-be` services and the `tembuilder-wa` renderer start the
-production smoke test here (`repository_dispatch: production-deployed`). All of
-it uses one GitHub App of the tembuilderlabs organisation (`spec-sync`),
+CI reads the private backend and the sync PR must trigger CI. Both use one GitHub App of the tembuilderlabs organisation (`spec-sync`),
 installed on `tembuilder-be`, `tembuilder-wa` and `tembuilder-sdk` with
 *Contents: read & write* and *Pull requests: read & write*. All three
 repositories need the variable `SPEC_SYNC_APP_ID` and the secret

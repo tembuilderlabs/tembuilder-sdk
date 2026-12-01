@@ -19,7 +19,7 @@ from typing import Any
 
 from tembuilder import APIError, AsyncTembuilder, RenderStatus, Tembuilder, __version__, verify_webhook
 
-LIVE = ("TEMBUILDER_API_KEY", "TEMBUILDER_BASE_URL", "TEMBUILDER_SMOKE_TEMPLATE", "TEMBUILDER_PARAMETER_TEMPLATE")
+LIVE = ("TEMBUILDER_API_KEY", "TEMBUILDER_BASE_URL", "TEMBUILDER_SMOKE_TEMPLATE")
 
 
 def step(name: str) -> None:
@@ -88,7 +88,10 @@ def live_sync(template_ref: str) -> None:
         page = client.renders.list(template_id=template.id, per_page=20)
         assert any(render.id == status.render_id for render in page.data)
 
-        live_parameters(client)
+        if os.environ.get("TEMBUILDER_PARAMETER_TEMPLATE"):
+            live_parameters(client)
+        else:
+            step("parameter scenarios: skipped (TEMBUILDER_PARAMETER_TEMPLATE not set)")
 
         step("typed errors: unknown template is 404, bad key is 401")
         expect_api_error(lambda: client.templates.get("e2e-template-that-does-not-exist"), 404)
@@ -140,6 +143,8 @@ async def live_async(template_ref: str) -> None:
         account = await client.account.get()
         template = await client.templates.get(template_ref)
         assert account.project.id and template.id
+        if not os.environ.get("TEMBUILDER_PARAMETER_TEMPLATE"):
+            return
         parameter_template = await client.templates.get(os.environ["TEMBUILDER_PARAMETER_TEMPLATE"])
         typed = await client.renders.create_and_wait(
             parameter_template.id,
