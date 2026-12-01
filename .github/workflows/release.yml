@@ -70,7 +70,7 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - run: cd python && uv sync --frozen && uv run --frozen pytest --cov && uv build
       - name: Built wheel works in a fresh virtualenv
         run: ./e2e/run.sh python local
@@ -124,7 +124,7 @@ jobs:
         with:
           node-version: 22
       - if: steps.released.outputs.version != '' && matrix.sdk == 'python'
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v7
       - if: steps.released.outputs.version != '' && matrix.sdk == 'go'
         uses: actions/setup-go@v5
         with:
