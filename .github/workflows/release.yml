@@ -45,7 +45,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -69,7 +69,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
       - run: cd python && uv sync --frozen && uv run --frozen pytest --cov && uv build
       - name: Built wheel works in a fresh virtualenv
@@ -85,7 +85,7 @@ jobs:
     steps:
       # release-please created the go/vX.Y.Z tag that Go modules in a
       # subdirectory require; ask the module proxy so `go get` sees it at once.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version-file: go/go.mod
@@ -118,7 +118,7 @@ jobs:
             go) echo "version=$GO" >> "$GITHUB_OUTPUT" ;;
           esac
       - if: steps.released.outputs.version != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - if: steps.released.outputs.version != '' && matrix.sdk == 'node'
         uses: actions/setup-node@v4
         with:
