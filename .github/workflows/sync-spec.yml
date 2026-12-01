@@ -87,7 +87,7 @@ jobs:
       - if: steps.guard.outputs.skip != 'true'
         run: rm -rf .be
       - if: steps.guard.outputs.skip != 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: spec-sync
