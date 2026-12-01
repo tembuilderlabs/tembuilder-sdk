@@ -452,7 +452,7 @@ export interface components {
             content: {
                 /**
                  * @example {
-                 *       "code": "PDF_TEMPLATE_VERSION_NOT_PUBLISHED",
+                 *       "code": "RENDER_TEMPLATE_VERSION_NOT_PUBLISHED",
                  *       "description": "template version is not published",
                  *       "details": []
                  *     }
