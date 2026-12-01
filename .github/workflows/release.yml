@@ -86,7 +86,7 @@ jobs:
       # release-please created the go/vX.Y.Z tag that Go modules in a
       # subdirectory require; ask the module proxy so `go get` sees it at once.
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go/go.mod
       - run: cd go && go test ./...
@@ -126,7 +126,7 @@ jobs:
       - if: steps.released.outputs.version != '' && matrix.sdk == 'python'
         uses: astral-sh/setup-uv@v6
       - if: steps.released.outputs.version != '' && matrix.sdk == 'go'
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: stable
       - if: steps.released.outputs.version != ''
