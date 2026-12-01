@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/tembuilderlabs/tembuilder-sdk/compare/go/v0.4.0...go/v0.5.0) (2026-12-01)
+
+
+### Features
+
+* update error code ([3c6aa0a](https://github.com/tembuilderlabs/tembuilder-sdk/commit/3c6aa0a40219a00d13160a4a6e7948ea4cccb194))
+
 ## [0.4.0](https://github.com/tembuilderlabs/tembuilder-sdk/compare/go/v0.3.0...go/v0.4.0) (2026-11-28)
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/tembuilderlabs/tembuilder-sdk/compare/node/v0.4.0...node/v0.5.0) (2026-12-01)
+
+
+### Features
+
+* **api:** sync public API contract from tembuilder-be@944abc6 ([#11](https://github.com/tembuilderlabs/tembuilder-sdk/issues/11)) ([a2a33bb](https://github.com/tembuilderlabs/tembuilder-sdk/commit/a2a33bbfbc623a6feb286756fe0ec224dc6e6c03))
+* update error code ([3c6aa0a](https://github.com/tembuilderlabs/tembuilder-sdk/commit/3c6aa0a40219a00d13160a4a6e7948ea4cccb194))
+
 ## [0.4.0](https://github.com/tembuilderlabs/tembuilder-sdk/compare/node/v0.3.0...node/v0.4.0) (2026-11-28)
 
 
