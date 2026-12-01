@@ -34,7 +34,7 @@ Issues = "https://github.com/tembuilderlabs/tembuilder-sdk/issues"
 
 [dependency-groups]
 dev = [
-  "pytest==8.4.2",
+  "pytest==9.2.0",
   "pytest-cov==7.0.0",
   "anyio==4.11.0",
   "ruff==0.14.5",
