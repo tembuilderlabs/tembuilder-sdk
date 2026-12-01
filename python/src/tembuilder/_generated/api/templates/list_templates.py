@@ -18,6 +18,7 @@ def _get_kwargs(
     status: ListTemplatesStatus | Unset = UNSET,
     search: str | Unset = UNSET,
 ) -> dict[str, Any]:
+
     params: dict[str, Any] = {}
 
     params["page"] = page

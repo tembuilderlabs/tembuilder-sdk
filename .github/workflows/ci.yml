@@ -17,15 +17,15 @@ jobs:
     name: Spec lint and breaking changes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
       - run: pnpm install --frozen-lockfile
@@ -41,7 +41,7 @@ jobs:
           owner: tembuilderlabs
           repositories: tembuilder-be
       - if: vars.SPEC_SYNC_APP_ID != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: tembuilderlabs/tembuilder-be
           token: ${{ steps.app-token.outputs.token }}
@@ -63,16 +63,16 @@ jobs:
     name: Generated code matches the spec
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
-          go-version-file: go/go.mod
-      - uses: astral-sh/setup-uv@v6
+          go-version: stable
+      - uses: astral-sh/setup-uv@v7
       - run: pnpm install --frozen-lockfile
       - run: cd python && uv sync --frozen
       - run: make check-drift
@@ -84,9 +84,9 @@ jobs:
       matrix:
         node: [20, 22, 24]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
@@ -105,8 +105,8 @@ jobs:
       run:
         working-directory: python
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ matrix.python }}
       - run: uv sync --frozen
@@ -126,8 +126,8 @@ jobs:
       run:
         working-directory: go
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go }}
       - run: test -z "$(gofmt -l .)"
@@ -139,15 +139,15 @@ jobs:
     name: Packages work in fresh apps
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
-      - uses: astral-sh/setup-uv@v6
-      - uses: actions/setup-go@v5
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-go@v7
         with:
-          go-version-file: go/go.mod
+          go-version: stable
       - run: pnpm install --frozen-lockfile
       - run: make e2e

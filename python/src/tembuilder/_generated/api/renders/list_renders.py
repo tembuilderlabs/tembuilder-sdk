@@ -22,6 +22,7 @@ def _get_kwargs(
     started_after: datetime.datetime | Unset = UNSET,
     started_before: datetime.datetime | Unset = UNSET,
 ) -> dict[str, Any]:
+
     params: dict[str, Any] = {}
 
     params["page"] = page
