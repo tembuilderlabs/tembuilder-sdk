@@ -1,0 +1,82 @@
+version: 2
+
+# Runtime dependencies of a published SDK use the `fix` prefix so
+# release-please cuts a patch release; dev tooling uses `chore` and never
+# triggers a release. Minor/patch updates are grouped per ecosystem; majors
+# stay individual for manual review. Security updates (enabled in repository
+# settings) bypass the cooldown and the grouping.
+#
+# Code generators are pinned on purpose (generated output must only change
+# through the spec), so their majors need a deliberate regeneration PR.
+updates:
+  - package-ecosystem: npm
+    # pnpm workspace root; covers /node through the shared lockfile.
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: fix
+      prefix-development: chore
+      include: scope
+    groups:
+      npm-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: gomod
+    directory: /go
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: fix
+      include: scope
+    groups:
+      go-minor-patch:
+        update-types: ["minor", "patch"]
+
+  # Contract-check tooling is not shipped, so it never triggers a release.
+  - package-ecosystem: gomod
+    directory: /scripts/contractcheck
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      contractcheck-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: uv
+    directory: /python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: fix
+      prefix-development: chore
+      include: scope
+    groups:
+      python-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        update-types: ["minor", "patch"]
