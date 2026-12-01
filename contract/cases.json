@@ -741,7 +741,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "PDF_TEMPLATE_VERSION_NOT_PUBLISHED",
+          "code": "RENDER_TEMPLATE_VERSION_NOT_PUBLISHED",
           "description": "template version is not published",
           "details": []
         }
@@ -749,7 +749,7 @@
       "expect": {
         "error": {
           "status": 403,
-          "code": "PDF_TEMPLATE_VERSION_NOT_PUBLISHED"
+          "code": "RENDER_TEMPLATE_VERSION_NOT_PUBLISHED"
         }
       }
     },
@@ -916,7 +916,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "PDF_INVALID_API_KEY",
+          "code": "RENDER_INVALID_API_KEY",
           "description": "invalid api key",
           "details": []
         }
@@ -924,7 +924,7 @@
       "expect": {
         "error": {
           "status": 401,
-          "code": "PDF_INVALID_API_KEY"
+          "code": "RENDER_INVALID_API_KEY"
         }
       }
     },
@@ -972,7 +972,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "PDF_TEMPLATE_NOT_FOUND",
+          "code": "RENDER_TEMPLATE_NOT_FOUND",
           "description": "template not found",
           "details": []
         }
@@ -980,7 +980,7 @@
       "expect": {
         "error": {
           "status": 404,
-          "code": "PDF_TEMPLATE_NOT_FOUND"
+          "code": "RENDER_TEMPLATE_NOT_FOUND"
         }
       }
     },
