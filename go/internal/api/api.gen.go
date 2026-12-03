@@ -331,8 +331,11 @@ type TemplateVariant struct {
 type TemplateVersion struct {
 	CreatedAt *time.Time `json:"created_at"`
 
-	// SchemaVersion Template document format version.
+	// SchemaVersion Major template document format version. Kept for compatibility; use `schema_version_label` for the exact format.
 	SchemaVersion int32 `json:"schema_version"`
+
+	// SchemaVersionLabel Exact template document format version as `MAJOR.MINOR`. A minor version changes how a template is stored without changing what it renders; templates keep their format until explicitly migrated.
+	SchemaVersionLabel string `json:"schema_version_label"`
 
 	// Status `published` versions can be rendered.
 	Status    string     `json:"status"`

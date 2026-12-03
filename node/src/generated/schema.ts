@@ -224,9 +224,14 @@ export interface components {
             status: string;
             /**
              * Format: int32
-             * @description Template document format version.
+             * @description Major template document format version. Kept for compatibility; use `schema_version_label` for the exact format.
              */
             schema_version: number;
+            /**
+             * @description Exact template document format version as `MAJOR.MINOR`. A minor version changes how a template is stored without changing what it renders; templates keep their format until explicitly migrated.
+             * @example 1.1
+             */
+            schema_version_label: string;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
