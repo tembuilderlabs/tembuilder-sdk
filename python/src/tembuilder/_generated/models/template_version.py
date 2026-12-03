@@ -16,7 +16,11 @@ class TemplateVersion:
     Attributes:
         version (int):
         status (str): `published` versions can be rendered.
-        schema_version (int): Template document format version.
+        schema_version (int): Major template document format version. Kept for compatibility; use `schema_version_label`
+            for the exact format.
+        schema_version_label (str): Exact template document format version as `MAJOR.MINOR`. A minor version changes how
+            a template is stored without changing what it renders; templates keep their format until explicitly migrated.
+            Example: 1.1.
         created_at (datetime.datetime | None):
         updated_at (datetime.datetime | None):
     """
@@ -24,6 +28,7 @@ class TemplateVersion:
     version: int
     status: str
     schema_version: int
+    schema_version_label: str
     created_at: datetime.datetime | None
     updated_at: datetime.datetime | None
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -34,6 +39,8 @@ class TemplateVersion:
         status = self.status
 
         schema_version = self.schema_version
+
+        schema_version_label = self.schema_version_label
 
         created_at: None | str
         if isinstance(self.created_at, datetime.datetime):
@@ -54,6 +61,7 @@ class TemplateVersion:
                 "version": version,
                 "status": status,
                 "schema_version": schema_version,
+                "schema_version_label": schema_version_label,
                 "created_at": created_at,
                 "updated_at": updated_at,
             }
@@ -69,6 +77,8 @@ class TemplateVersion:
         status = d.pop("status")
 
         schema_version = d.pop("schema_version")
+
+        schema_version_label = d.pop("schema_version_label")
 
         def _parse_created_at(data: object) -> datetime.datetime | None:
             if data is None:
@@ -104,6 +114,7 @@ class TemplateVersion:
             version=version,
             status=status,
             schema_version=schema_version,
+            schema_version_label=schema_version_label,
             created_at=created_at,
             updated_at=updated_at,
         )
