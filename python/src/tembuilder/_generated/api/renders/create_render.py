@@ -91,7 +91,9 @@ def sync_detailed(
     """Queue a PDF render
 
      Queues a durable render of a published template version and returns
-    immediately. `202` means the job was accepted, not that a PDF exists
+    immediately. Accepted jobs freeze their validated parameters and selected source
+    revision, so later template edits do not change a queued document.
+    `202` means the job was accepted, not that a PDF exists
     or that quota was consumed. Poll `status_url` with a delay and a
     bounded deadline; a `404` right after acceptance is transitional.
     `parameters` are checked against the version before the job is
@@ -129,7 +131,9 @@ def sync(
     """Queue a PDF render
 
      Queues a durable render of a published template version and returns
-    immediately. `202` means the job was accepted, not that a PDF exists
+    immediately. Accepted jobs freeze their validated parameters and selected source
+    revision, so later template edits do not change a queued document.
+    `202` means the job was accepted, not that a PDF exists
     or that quota was consumed. Poll `status_url` with a delay and a
     bounded deadline; a `404` right after acceptance is transitional.
     `parameters` are checked against the version before the job is
@@ -162,7 +166,9 @@ async def asyncio_detailed(
     """Queue a PDF render
 
      Queues a durable render of a published template version and returns
-    immediately. `202` means the job was accepted, not that a PDF exists
+    immediately. Accepted jobs freeze their validated parameters and selected source
+    revision, so later template edits do not change a queued document.
+    `202` means the job was accepted, not that a PDF exists
     or that quota was consumed. Poll `status_url` with a delay and a
     bounded deadline; a `404` right after acceptance is transitional.
     `parameters` are checked against the version before the job is
@@ -198,7 +204,9 @@ async def asyncio(
     """Queue a PDF render
 
      Queues a durable render of a published template version and returns
-    immediately. `202` means the job was accepted, not that a PDF exists
+    immediately. Accepted jobs freeze their validated parameters and selected source
+    revision, so later template edits do not change a queued document.
+    `202` means the job was accepted, not that a PDF exists
     or that quota was consumed. Poll `status_url` with a delay and a
     bounded deadline; a `404` right after acceptance is transitional.
     `parameters` are checked against the version before the job is

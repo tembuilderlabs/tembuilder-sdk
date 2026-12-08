@@ -82,7 +82,9 @@ export interface paths {
         /**
          * Queue a PDF render
          * @description Queues a durable render of a published template version and returns
-         *     immediately. `202` means the job was accepted, not that a PDF exists
+         *     immediately. Accepted jobs freeze their validated parameters and selected source
+         *     revision, so later template edits do not change a queued document.
+         *     `202` means the job was accepted, not that a PDF exists
          *     or that quota was consumed. Poll `status_url` with a delay and a
          *     bounded deadline; a `404` right after acceptance is transitional.
          *     `parameters` are checked against the version before the job is
@@ -224,9 +226,14 @@ export interface components {
             status: string;
             /**
              * Format: int32
-             * @description Template document format version.
+             * @description Major template document format version. Kept for compatibility; use `schema_version_label` for the exact format.
              */
             schema_version: number;
+            /**
+             * @description Exact template document format version as `MAJOR.MINOR`. A minor version changes how a template is stored without changing what it renders; templates keep their format until explicitly migrated.
+             * @example 1.1
+             */
+            schema_version_label: string;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
