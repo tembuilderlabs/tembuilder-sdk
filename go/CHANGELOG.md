@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/tembuilderlabs/tembuilder-sdk/compare/go/v0.5.0...go/v0.6.0) (2026-12-08)
+
+
+### Features
+
+* **api:** sync public API contract from tembuilder-be ([#27](https://github.com/tembuilderlabs/tembuilder-sdk/issues/27)) ([bedc12b](https://github.com/tembuilderlabs/tembuilder-sdk/commit/bedc12b9b026274d2ac0b3f996da9b657b0b034e))
+
 ## [0.5.0](https://github.com/tembuilderlabs/tembuilder-sdk/compare/go/v0.4.0...go/v0.5.0) (2026-12-01)
 
 
