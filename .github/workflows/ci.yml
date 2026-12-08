@@ -34,7 +34,7 @@ jobs:
       # Needs the spec-sync GitHub App (CONTRIBUTING.md); skipped until it exists.
       - id: app-token
         if: vars.SPEC_SYNC_APP_ID != ''
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ vars.SPEC_SYNC_APP_ID }}
           private-key: ${{ secrets.SPEC_SYNC_APP_PRIVATE_KEY }}
