@@ -1,8 +1,8 @@
 module github.com/tembuilderlabs/tembuilder-sdk/scripts/contractcheck
 
-go 1.25
+go 1.26
 
-require github.com/getkin/kin-openapi v0.153.0
+require github.com/getkin/kin-openapi v0.154.0
 
 require (
 	github.com/go-openapi/jsonpointer v0.22.5 // indirect
