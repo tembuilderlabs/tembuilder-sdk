@@ -21,8 +21,13 @@ class RenderRequest:
     """
     Attributes:
         template_id (UUID): Template UUID (slugs are not accepted here).
-        version (int | Unset): Published version to render. Defaults to the template's current version.
-        variant (str | Unset): Variant name. Defaults to the base variant.
+        version (int | Unset): Published version to render. Defaults to the newest published
+            version, so starting a new draft in the editor does not change
+            what requests without a version render. Pin a version to control
+            when a newly published version takes effect.
+        variant (str | Unset): Variant name, exactly as listed in the version's `variants`.
+            Defaults to the base variant. A name the version does not declare
+            rejects the render with `400 COMMON_VALIDATION`.
         parameters (RenderRequestParameters | Unset): Input matching the version's `parameters_schema`. Parameters the
             version does not declare, at any depth, are ignored, as is `null`
             for an optional parameter. An optional parameter may be omitted.

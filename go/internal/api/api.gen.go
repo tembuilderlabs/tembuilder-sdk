@@ -169,13 +169,15 @@ type RenderPage struct {
 // RenderQueued defines model for RenderQueued.
 type RenderQueued struct {
 	RenderId openapi_types.UUID `json:"render_id"`
-	Status   RenderQueuedStatus `json:"status"`
+
+	// Status Always `queued`. The status endpoint reports the same job as `pending`.
+	Status RenderQueuedStatus `json:"status"`
 
 	// StatusUrl Path of the status endpoint, relative to the API base URL.
 	StatusUrl string `json:"status_url"`
 }
 
-// RenderQueuedStatus defines model for RenderQueued.Status.
+// RenderQueuedStatus Always `queued`. The status endpoint reports the same job as `pending`.
 type RenderQueuedStatus string
 
 // RenderRequest defines model for RenderRequest.
@@ -192,10 +194,15 @@ type RenderRequest struct {
 	// TemplateId Template UUID (slugs are not accepted here).
 	TemplateId openapi_types.UUID `json:"template_id"`
 
-	// Variant Variant name. Defaults to the base variant.
+	// Variant Variant name, exactly as listed in the version's `variants`.
+	// Defaults to the base variant. A name the version does not declare
+	// rejects the render with `400 COMMON_VALIDATION`.
 	Variant *string `json:"variant,omitempty"`
 
-	// Version Published version to render. Defaults to the template's current version.
+	// Version Published version to render. Defaults to the newest published
+	// version, so starting a new draft in the editor does not change
+	// what requests without a version render. Pin a version to control
+	// when a newly published version takes effect.
 	Version *int32 `json:"version,omitempty"`
 }
 
@@ -215,8 +222,18 @@ type RenderStatus struct {
 	FileUrlExpiresAt *time.Time         `json:"file_url_expires_at,omitempty"`
 	RenderId         openapi_types.UUID `json:"render_id"`
 
+	// ShortId Short identifier shown for the render in the app's render log.
+	ShortId *string `json:"short_id,omitempty"`
+
 	// Status `pending`, or a terminal state: `success`, `failed`, `quota_exceeded`.
-	Status string `json:"status"`
+	Status     string              `json:"status"`
+	TemplateId *openapi_types.UUID `json:"template_id,omitempty"`
+
+	// TemplateVersion Version that was rendered, resolved when the render was queued.
+	TemplateVersion *int32 `json:"template_version,omitempty"`
+
+	// Variant Variant name, present when the request named one.
+	Variant *string `json:"variant,omitempty"`
 }
 
 // RenderStatusEvent Body of the `renders.status` webhook. Verify the `Tembuilder-Signature`
@@ -262,7 +279,8 @@ type RenderStatusEventData struct {
 type Template struct {
 	CreatedAt *time.Time `json:"created_at"`
 
-	// CurrentVersion Version rendered when a request omits `version`.
+	// CurrentVersion Newest version, which can be a draft still being edited. A render
+	// request that omits `version` uses the newest published version.
 	CurrentVersion int32              `json:"current_version"`
 	Id             openapi_types.UUID `json:"id"`
 	Name           string             `json:"name"`
@@ -280,7 +298,8 @@ type Template struct {
 type TemplateDetail struct {
 	CreatedAt *time.Time `json:"created_at"`
 
-	// CurrentVersion Version rendered when a request omits `version`.
+	// CurrentVersion Newest version, which can be a draft still being edited. A render
+	// request that omits `version` uses the newest published version.
 	CurrentVersion int32              `json:"current_version"`
 	Id             openapi_types.UUID `json:"id"`
 
@@ -432,7 +451,9 @@ type ListTemplatesParamsStatus string
 
 // GetTemplateParams defines parameters for GetTemplate.
 type GetTemplateParams struct {
-	// Version Version whose input to describe. Defaults to the current version.
+	// Version Version whose input to describe. Defaults to the version a render
+	// without `version` uses: the newest published one, or the current
+	// version when none is published.
 	Version *int32 `form:"version,omitempty" json:"version,omitempty"`
 }
 

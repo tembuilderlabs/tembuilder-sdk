@@ -130,7 +130,10 @@ paths:
             type: string
         - name: version
           in: query
-          description: Version whose input to describe. Defaults to the current version.
+          description: |
+            Version whose input to describe. Defaults to the version a render
+            without `version` uses: the newest published one, or the current
+            version when none is published.
           schema:
             type: integer
             format: int32
@@ -483,7 +486,9 @@ components:
         current_version:
           type: integer
           format: int32
-          description: Version rendered when a request omits `version`.
+          description: |
+            Newest version, which can be a draft still being edited. A render
+            request that omits `version` uses the newest published version.
         status:
           type: string
           description: Status of the current version (`published` or `draft`).
@@ -614,10 +619,17 @@ components:
           type: integer
           format: int32
           minimum: 1
-          description: Published version to render. Defaults to the template's current version.
+          description: |
+            Published version to render. Defaults to the newest published
+            version, so starting a new draft in the editor does not change
+            what requests without a version render. Pin a version to control
+            when a newly published version takes effect.
         variant:
           type: string
-          description: Variant name. Defaults to the base variant.
+          description: |
+            Variant name, exactly as listed in the version's `variants`.
+            Defaults to the base variant. A name the version does not declare
+            rejects the render with `400 COMMON_VALIDATION`.
         parameters:
           type: object
           description: |
@@ -640,6 +652,7 @@ components:
         status:
           type: string
           enum: [queued]
+          description: Always `queued`. The status endpoint reports the same job as `pending`.
         status_url:
           type: string
           description: Path of the status endpoint, relative to the API base URL.
@@ -651,9 +664,24 @@ components:
         render_id:
           type: string
           format: uuid
+        short_id:
+          type: string
+          description: Short identifier shown for the render in the app's render log.
         status:
           type: string
           description: "`pending`, or a terminal state: `success`, `failed`, `quota_exceeded`."
+        template_id:
+          type: string
+          format: uuid
+        template_version:
+          type: integer
+          format: int32
+          description: Version that was rendered, resolved when the render was queued.
+      # short_id, template_id and template_version are always returned but stay
+      # optional here, so SDK code that builds a RenderStatus keeps compiling.
+        variant:
+          type: string
+          description: Variant name, present when the request named one.
         duration_ms:
           type: integer
           format: int32

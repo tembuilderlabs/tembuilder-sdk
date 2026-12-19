@@ -23,7 +23,8 @@ class TemplateDetail:
         id (UUID):
         slug (str):
         name (str):
-        current_version (int): Version rendered when a request omits `version`.
+        current_version (int): Newest version, which can be a draft still being edited. A render
+            request that omits `version` uses the newest published version.
         status (str): Status of the current version (`published` or `draft`).
         published_versions (list[int]): Every version that can be rendered, ascending.
         created_at (datetime.datetime | None):

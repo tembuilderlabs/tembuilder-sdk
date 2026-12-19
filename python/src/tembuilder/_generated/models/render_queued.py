@@ -17,7 +17,7 @@ class RenderQueued:
     """
     Attributes:
         render_id (UUID):
-        status (RenderQueuedStatus):
+        status (RenderQueuedStatus): Always `queued`. The status endpoint reports the same job as `pending`.
         status_url (str): Path of the status endpoint, relative to the API base URL.
     """
 

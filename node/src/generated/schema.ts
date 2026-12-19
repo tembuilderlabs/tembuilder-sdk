@@ -207,7 +207,8 @@ export interface components {
             name: string;
             /**
              * Format: int32
-             * @description Version rendered when a request omits `version`.
+             * @description Newest version, which can be a draft still being edited. A render
+             *     request that omits `version` uses the newest published version.
              */
             current_version: number;
             /** @description Status of the current version (`published` or `draft`). */
@@ -282,10 +283,17 @@ export interface components {
             template_id: string;
             /**
              * Format: int32
-             * @description Published version to render. Defaults to the template's current version.
+             * @description Published version to render. Defaults to the newest published
+             *     version, so starting a new draft in the editor does not change
+             *     what requests without a version render. Pin a version to control
+             *     when a newly published version takes effect.
              */
             version?: number;
-            /** @description Variant name. Defaults to the base variant. */
+            /**
+             * @description Variant name, exactly as listed in the version's `variants`.
+             *     Defaults to the base variant. A name the version does not declare
+             *     rejects the render with `400 COMMON_VALIDATION`.
+             */
             variant?: string;
             /**
              * @description Input matching the version's `parameters_schema`. Parameters the
@@ -303,7 +311,10 @@ export interface components {
         RenderQueued: {
             /** Format: uuid */
             render_id: string;
-            /** @enum {string} */
+            /**
+             * @description Always `queued`. The status endpoint reports the same job as `pending`.
+             * @enum {string}
+             */
             status: "queued";
             /** @description Path of the status endpoint, relative to the API base URL. */
             status_url: string;
@@ -311,8 +322,19 @@ export interface components {
         RenderStatus: {
             /** Format: uuid */
             render_id: string;
+            /** @description Short identifier shown for the render in the app's render log. */
+            short_id?: string;
             /** @description `pending`, or a terminal state: `success`, `failed`, `quota_exceeded`. */
             status: string;
+            /** Format: uuid */
+            template_id?: string;
+            /**
+             * Format: int32
+             * @description Version that was rendered, resolved when the render was queued.
+             */
+            template_version?: number;
+            /** @description Variant name, present when the request named one. */
+            variant?: string;
             /** Format: int32 */
             duration_ms?: number;
             error_message?: string;
@@ -599,7 +621,11 @@ export interface operations {
     getTemplate: {
         parameters: {
             query?: {
-                /** @description Version whose input to describe. Defaults to the current version. */
+                /**
+                 * @description Version whose input to describe. Defaults to the version a render
+                 *     without `version` uses: the newest published one, or the current
+                 *     version when none is published.
+                 */
                 version?: number;
             };
             header?: never;

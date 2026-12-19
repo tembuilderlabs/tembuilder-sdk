@@ -251,7 +251,7 @@ async function* paginate<T>(fetchPage: (page: number) => Promise<{ data: T[]; ha
   }
 }
 
-/** Extracts filename / filename* from a Content-Disposition header. */
+/** Whether a status carries a signed file URL that is not about to expire. */
 function usableFileUrl(status: RenderStatus): boolean {
   if (!status.file_url) return false
   if (!status.file_url_expires_at) return true
@@ -266,6 +266,7 @@ function renderFile(data: ArrayBuffer, response: Response): RenderFile {
   }
 }
 
+/** Extracts filename / filename* from a Content-Disposition header. */
 export function filenameFromDisposition(header: string | null): string | null {
   if (!header) return null
   const extended = /filename\*\s*=\s*(?:UTF-8|utf-8)''([^;]+)/.exec(header)
