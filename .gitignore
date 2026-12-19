@@ -16,3 +16,6 @@ __pycache__/
 
 # Vitest local reports
 .vitest/
+
+# Local production load-test credentials (scripts/prod-load-test)
+scripts/prod-load-test/.env
