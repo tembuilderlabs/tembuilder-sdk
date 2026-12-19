@@ -145,11 +145,11 @@ never after a transport error.
 ## Webhooks
 
 ```python
-from tembuilder import verify_webhook
+from tembuilder import RenderStatusEvent, verify_webhook
 
 event = verify_webhook(payload=request.body, headers=request.headers, secret=SECRET)
 if event["type"] == "renders.status":
-    ...
+    data = RenderStatusEvent.from_dict(event).data  # typed: status, template_version, output, ...
 ```
 
 Pass the raw body bytes. Timestamps outside ±300 s are rejected.

@@ -23,12 +23,15 @@ from ._generated.models import (
     RenderPage,
     RenderQueued,
     RenderStatus,
+    RenderStatusEvent,
+    RenderStatusEventData,
     Template,
     TemplateDetail,
     TemplateInput,
     TemplatePage,
     TemplateVariant,
     TemplateVersion,
+    WebhookTestEvent,
 )
 from ._transport import RetryPolicy
 from ._version import __version__
@@ -50,6 +53,8 @@ __all__ = [
     "RenderPage",
     "RenderQueued",
     "RenderStatus",
+    "RenderStatusEvent",
+    "RenderStatusEventData",
     "RenderTimeoutError",
     "RetryPolicy",
     "Tembuilder",
@@ -61,6 +66,7 @@ __all__ = [
     "TemplateVariant",
     "TemplateVersion",
     "TimeoutError",
+    "WebhookTestEvent",
     "WebhookVerificationError",
     "__version__",
     "filename_from_disposition",
