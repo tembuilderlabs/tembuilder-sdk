@@ -1,5 +1,5 @@
 {
-  "$schema": "https://api.tembuilder.com/schemas/template-v1.json",
+  "$schema": "https://api.tembuilder.com/schemas/template-v1.1.json",
   "global": {
     "config": {
       "direction": "ltr",
@@ -229,7 +229,7 @@
   "renderProfile": {
     "chromeVersion": 151
   },
-  "schemaVersion": 1,
+  "schemaVersion": "1.1",
   "sections": {
     "coverage": {
       "config": {
