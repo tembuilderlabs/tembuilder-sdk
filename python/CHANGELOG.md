@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/tembuilderlabs/tembuilder-sdk/compare/python/v0.7.0...python/v0.7.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** bump httpx from 0.28.1 to 0.29.0 in /python ([ec174e8](https://github.com/tembuilderlabs/tembuilder-sdk/commit/ec174e855f66f78322169fdf866d4df6d1bcbf23))
+
 ## [0.7.0](https://github.com/tembuilderlabs/tembuilder-sdk/compare/python/v0.6.0...python/v0.7.0) (2026-12-19)
 
 
