@@ -6,5 +6,5 @@ root="$(cd "$(dirname "$0")" && pwd)/parameter-template"
 out="${1:-sdk-parameter-coverage.zip}"
 out="$(cd "$(dirname "$out")" && pwd)/$(basename "$out")"
 rm -f "$out"
-(cd "$root" && zip -qrXD "$out" manifest.json v1)
+(cd "$root" && zip -qrXD "$out" manifest.json v[0-9]*)
 echo "$out"

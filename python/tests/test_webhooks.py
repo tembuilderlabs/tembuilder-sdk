@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from helpers import load_contract
 
-from tembuilder import WebhookVerificationError, verify_webhook
+from tembuilder import RenderStatusEvent, WebhookVerificationError, verify_webhook
 
 SUITE = load_contract("webhooks.json")
 
@@ -88,3 +88,16 @@ def test_rejects_signed_non_object_json() -> None:
 def test_rejects_unusable_secret(secret: str, message: str) -> None:
     with pytest.raises(WebhookVerificationError, match=message):
         verify_webhook(payload=VALID["body"], headers=headers_for(VALID), secret=secret, now=VALID["now"])
+
+
+def test_verified_render_status_parses_into_the_generated_model() -> None:
+    """A delivery exactly as the backend sends it loads into RenderStatusEvent."""
+    vector = SUITE["vectors"][2]
+    event = RenderStatusEvent.from_dict(
+        verify_webhook(payload=vector["body"], headers=headers_for(vector), secret=SUITE["secret"], now=vector["now"])
+    )
+    data = event.data
+    assert (data.status, data.template_version, data.variant) == ("success", 3, "compact")
+    assert data.output is not None and data.output.size_bytes == 48213
+    assert data.links.status_url.endswith("/v1/renders/5a6b7c8d-1e2f-4a3b-8c4d-5e6f7a8b9c0d")
+    assert data.completed_at.year == 2026

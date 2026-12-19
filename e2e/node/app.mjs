@@ -3,11 +3,17 @@
 // proves the package as users get it: exports, version, webhooks and, with
 // TEMBUILDER_API_KEY/TEMBUILDER_BASE_URL/TEMBUILDER_SMOKE_TEMPLATE, a real render.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
 import { APIError, Tembuilder, VERSION, verifyWebhook } from '@tembuilderlabs/sdk'
 
 const step = (name) => console.log(`- ${name}`)
+
+// The PDF's text layer (poppler's pdftotext), whitespace collapsed: proves the
+// document shows what the request sent, not only that a PDF came back.
+const pdfText = (file) =>
+  execFileSync('pdftotext', ['-enc', 'UTF-8', '-', '-'], { input: file.bytes }).toString('utf8').replace(/\s+/g, ' ')
 
 step(`installed version ${VERSION}`)
 if (process.env.EXPECTED_VERSION) assert.equal(VERSION, process.env.EXPECTED_VERSION)
@@ -84,10 +90,11 @@ if (process.env.TEMBUILDER_PARAMETER_TEMPLATE) {
   const renderWith = (parameters) =>
     client.renders.createAndWait({ template_id: parameterTemplate.id, version: parameterVersion, parameters }, { timeoutMs: 180_000, pollIntervalMs: 2_000 })
 
-  for (const { name, parameters } of [
-    { name: 'every parameter type renders (text, number, boolean, array, nested object)', parameters: parameterCases.valid },
-    ...parameterCases.accepted,
-  ]) {
+  step('every parameter type renders exactly as sent (text, number, boolean, array, nested object)')
+  const validText = pdfText(await client.renders.download(await renderWith(parameterCases.valid)))
+  for (const line of parameterCases.valid_text) assert.ok(validText.includes(line), `PDF text is missing ${line}: ${validText}`)
+
+  for (const { name, parameters } of parameterCases.accepted) {
     step(name)
     assert.ok(isPdf(await client.renders.download(await renderWith(parameters))), name)
   }
@@ -100,6 +107,29 @@ if (process.env.TEMBUILDER_PARAMETER_TEMPLATE) {
       `${name}: want 400 COMMON_VALIDATION with ${detail}`,
     )
   }
+
+  // These apps also run published SDK versions, so they check the PDF, not
+  // status fields an older SDK may not have (the contract cases cover those).
+  // e2e/parameter-template publishes versions 1 and 2, each with the variants
+  // Base and Marked; the PDF prints both as `version=[N] variant=[...]`.
+  if (parameterTemplate.published_versions.includes(1) && parameterVersion >= 2) {
+    const render = (request) =>
+      client.renders.createAndWait({ template_id: parameterTemplate.id, parameters: parameterCases.valid, ...request }, { timeoutMs: 180_000, pollIntervalMs: 2_000 })
+
+    step('omitted version and variant render the newest published version, base variant')
+    const latest = await render({})
+    assert.ok(pdfText(await client.renders.download(latest)).includes(`version=[${parameterVersion}] variant=[base]`))
+
+    step('an explicit version and variant render exactly those')
+    const pinned = await render({ version: 1, variant: 'Marked' })
+    assert.ok(pdfText(await client.renders.download(pinned)).includes('version=[1] variant=[marked]'))
+
+    step('rejected: a variant the version does not declare')
+    await assert.rejects(
+      render({ version: 1, variant: 'marked' }),
+      (error) => error instanceof APIError && error.status === 400 && error.code === 'COMMON_VALIDATION' && error.details.some((detail) => detail.startsWith('variant: "marked"')),
+    )
+  } else step('version and variant scenarios: skipped (re-import e2e/parameter-template, publish v1 and v2)')
 } else step('parameter scenarios: skipped (TEMBUILDER_PARAMETER_TEMPLATE not set)')
 
 step('typed errors: unknown template is 404, bad key is 401')

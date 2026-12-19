@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -99,6 +100,14 @@ def live_sync(template_ref: str) -> None:
         assert expect_api_error(bad.account.get, 401).code == "COMMON_UNAUTHENTICATED"
 
 
+def pdf_text(content: bytes) -> str:
+    """The PDF's text layer (poppler's pdftotext), whitespace collapsed: proves
+    the document shows what the request sent, not only that a PDF came back."""
+    command = ["pdftotext", "-enc", "UTF-8", "-", "-"]
+    text = subprocess.run(command, input=content, capture_output=True, check=True).stdout
+    return " ".join(text.decode().split())
+
+
 def parameter_cases() -> dict[str, Any]:
     cases: dict[str, Any] = json.loads(Path(os.environ["PARAMETER_CASES"]).read_text())
     return cases
@@ -115,14 +124,12 @@ def live_parameters(client: Tembuilder) -> None:
             template.id, version=version, parameters=parameters, timeout=180, poll_interval=2
         )
 
-    accepted = [
-        {
-            "name": "every parameter type renders (text, number, boolean, array, nested object)",
-            "parameters": cases["valid"],
-        },
-        *cases["accepted"],
-    ]
-    for scenario in accepted:
+    step("every parameter type renders exactly as sent (text, number, boolean, array, nested object)")
+    valid_text = pdf_text(client.renders.download(render(cases["valid"])).content)
+    for line in cases["valid_text"]:
+        assert line in valid_text, f"PDF text is missing {line}: {valid_text}"
+
+    for scenario in cases["accepted"]:
         step(scenario["name"])
         assert client.renders.download(render(scenario["parameters"])).content[:5] == b"%PDF-", scenario["name"]
 
@@ -135,6 +142,31 @@ def live_parameters(client: Tembuilder) -> None:
             assert scenario["detail"] in error.details, (scenario["detail"], error.details)
         else:
             raise AssertionError(f"{scenario['name']}: rendered instead of 400 COMMON_VALIDATION")
+
+    # These apps also run published SDK versions, so they check the PDF, not
+    # status fields an older SDK may not have (the contract cases cover those).
+    # e2e/parameter-template publishes versions 1 and 2, each with the variants
+    # Base and Marked; the PDF prints both as `version=[N] variant=[...]`.
+    if 1 not in template.published_versions or version < 2:
+        step("version and variant scenarios: skipped (re-import e2e/parameter-template, publish v1 and v2)")
+        return
+
+    step("omitted version and variant render the newest published version, base variant")
+    latest = client.renders.create_and_wait(template.id, parameters=cases["valid"], timeout=180, poll_interval=2)
+    assert f"version=[{version}] variant=[base]" in pdf_text(client.renders.download(latest).content)
+
+    step("an explicit version and variant render exactly those")
+    pinned = client.renders.create_and_wait(
+        template.id, version=1, variant="Marked", parameters=cases["valid"], timeout=180, poll_interval=2
+    )
+    assert "version=[1] variant=[marked]" in pdf_text(client.renders.download(pinned).content)
+
+    step("rejected: a variant the version does not declare")
+    rejected = expect_api_error(
+        lambda: client.renders.create(template.id, version=1, variant="marked", parameters=cases["valid"]), 400
+    )
+    assert rejected.code == "COMMON_VALIDATION", rejected
+    assert any(detail.startswith('variant: "marked"') for detail in rejected.details), rejected
 
 
 async def live_async(template_ref: str) -> None:

@@ -85,3 +85,19 @@ describe('verifyWebhook inputs', () => {
     ).toThrow('secret is empty')
   })
 })
+
+describe('verifyWebhook result', () => {
+  it('narrows a delivery exactly as the backend sends it to RenderStatusEvent', () => {
+    const vector = suite.vectors[2]
+    const event = verifyWebhook({
+      payload: vector.body,
+      headers: headersFor(vector),
+      secret: suite.secret,
+      now: new Date(vector.now * 1000),
+    })
+    if (event.type !== 'renders.status') throw new Error(`unexpected ${event.type}`)
+    expect([event.data.status, event.data.template_version, event.data.variant]).toEqual(['success', 3, 'compact'])
+    expect(event.data.output?.size_bytes).toBe(48213)
+    expect(event.data.links.status_url).toMatch(/\/v1\/renders\/5a6b7c8d-1e2f-4a3b-8c4d-5e6f7a8b9c0d$/)
+  })
+})

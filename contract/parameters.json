@@ -1,4 +1,5 @@
 {
+ "description": "Live render scenarios for e2e/parameter-template. `valid` renders every parameter type and its PDF text must contain each `valid_text` line (whitespace collapsed). `accepted` render, `rejected` fail with 400 COMMON_VALIDATION and `detail`.",
  "valid": {
   "title": "Hóa đơn \"#42\"\nline 2",
   "emptyText": "",
@@ -38,6 +39,17 @@
    }
   }
  },
+ "valid_text": [
+  "title=[Hóa đơn \"#42\" line 2]",
+  "emptyText=[]",
+  "quantity=[3] unitPrice=[19.99] discount=[-12]",
+  "paid=[yes]",
+  "tags=[a;b;]",
+  "scores=[1;2.5;-3;]",
+  "line sku=[A-1] qty=[2] price=[10.5] taxable=[yes]",
+  "line sku=[B-2] qty=[0] price=[0] taxable=[no]",
+  "customer=[Acme] vip=[no] city=[Hà Nội] zip=[100000]"
+ ],
  "accepted": [
   {
    "name": "an optional parameter may be omitted",

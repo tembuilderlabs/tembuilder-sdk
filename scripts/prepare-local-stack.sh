@@ -34,6 +34,9 @@ case "$TEMBUILDER_BASE_URL" in
   *) echo "TEMBUILDER_BASE_URL must be the local stack (http://localhost:<port>), not $TEMBUILDER_BASE_URL" >&2; exit 1 ;;
 esac
 [ -x "$stack" ] || { echo "tembuilder-be not found at $BE_DIR: set BE_DIR." >&2; exit 1; }
+# The parameter scenarios read the rendered PDF's text to prove it shows the
+# request's version, variant and parameters.
+command -v pdftotext >/dev/null || { echo "pdftotext is missing: brew install poppler (or apt-get install poppler-utils)." >&2; exit 1; }
 
 LOCAL_API_URL="$TEMBUILDER_BASE_URL" "$stack" ensure
 

@@ -93,3 +93,23 @@ func TestVerifyWebhookDefaultsAndSecrets(t *testing.T) {
 		}
 	}
 }
+
+// A delivery exactly as the backend sends it decodes into the generated
+// RenderStatusEventData, as the WebhookEvent documentation tells users to do.
+func TestVerifiedRenderStatusDecodesIntoGeneratedTypes(t *testing.T) {
+	var suite webhookSuite
+	loadContract(t, "webhooks.json", &suite)
+	vector := suite.Vectors[2]
+	event, err := VerifyWebhook([]byte(vector.Body), vectorHeader(vector), suite.Secret, VerifyOptions{Now: time.Unix(vector.Now, 0)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var data RenderStatusEventData
+	if err := json.Unmarshal(event.Data, &data); err != nil {
+		t.Fatal(err)
+	}
+	if data.Status != RenderStatusSuccess || data.TemplateVersion != 3 || data.Variant == nil || *data.Variant != "compact" ||
+		data.Output == nil || data.Output.SizeBytes != 48213 || data.Links.StatusUrl == "" || data.CompletedAt.IsZero() {
+		t.Fatalf("data %+v", data)
+	}
+}

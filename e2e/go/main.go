@@ -14,6 +14,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/exec"
 	"slices"
 	"strings"
 	"time"
@@ -122,6 +123,15 @@ func live(ctx context.Context) {
 // liveParameters renders the imported e2e/parameter-template with every
 // parameter type and with each accepted shape, and checks that every rejected
 // shape fails admission with 400 COMMON_VALIDATION naming the bad value.
+// pdfText is the PDF's text layer (poppler's pdftotext), whitespace collapsed:
+// it proves the document shows what the request sent, not only that a PDF
+// came back.
+func pdfText(file *tembuilder.RenderFile) string {
+	command := exec.Command("pdftotext", "-enc", "UTF-8", "-", "-")
+	command.Stdin = bytes.NewReader(file.Content)
+	return strings.Join(strings.Fields(string(must(command.Output()))), " ")
+}
+
 func liveParameters(ctx context.Context, client *tembuilder.Client) {
 	type scenario struct {
 		Name       string         `json:"name"`
@@ -129,9 +139,10 @@ func liveParameters(ctx context.Context, client *tembuilder.Client) {
 		Detail     string         `json:"detail"`
 	}
 	var cases struct {
-		Valid    map[string]any `json:"valid"`
-		Accepted []scenario     `json:"accepted"`
-		Rejected []scenario     `json:"rejected"`
+		Valid     map[string]any `json:"valid"`
+		ValidText []string       `json:"valid_text"`
+		Accepted  []scenario     `json:"accepted"`
+		Rejected  []scenario     `json:"rejected"`
 	}
 	check(json.Unmarshal(must(os.ReadFile(os.Getenv("PARAMETER_CASES"))), &cases) == nil, "parameter cases are not JSON")
 	template := must(client.Templates.Get(ctx, os.Getenv("TEMBUILDER_PARAMETER_TEMPLATE"), tembuilder.GetTemplateParams{}))
@@ -142,8 +153,12 @@ func liveParameters(ctx context.Context, client *tembuilder.Client) {
 		return client.Renders.CreateAndWait(ctx, tembuilder.RenderRequest{TemplateId: template.Id, Version: version, Parameters: &parameters}, wait)
 	}
 
-	accepted := append([]scenario{{Name: "every parameter type renders (text, number, boolean, array, nested object)", Parameters: cases.Valid}}, cases.Accepted...)
-	for _, tc := range accepted {
+	step("every parameter type renders exactly as sent (text, number, boolean, array, nested object)")
+	validText := pdfText(must(client.Renders.DownloadFrom(ctx, must(render(cases.Valid)))))
+	for _, line := range cases.ValidText {
+		check(strings.Contains(validText, line), "PDF text is missing %s: %s", line, validText)
+	}
+	for _, tc := range cases.Accepted {
 		step(tc.Name)
 		status := must(render(tc.Parameters))
 		check(bytes.HasPrefix(must(client.Renders.DownloadFrom(ctx, status)).Content, []byte("%PDF-")), "%s: not a PDF", tc.Name)
@@ -155,6 +170,34 @@ func liveParameters(ctx context.Context, client *tembuilder.Client) {
 		check(errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusBadRequest && apiErr.Code == "COMMON_VALIDATION" && slices.Contains(apiErr.Details, tc.Detail),
 			"%s: got %v, want 400 COMMON_VALIDATION with %q", tc.Name, err, tc.Detail)
 	}
+
+	// These apps also run published SDK versions, so they check the PDF, not
+	// status fields an older SDK may not have (the contract cases cover those).
+	// e2e/parameter-template publishes versions 1 and 2, each with the variants
+	// Base and Marked; the PDF prints both as `version=[N] variant=[...]`.
+	if !slices.Contains(template.PublishedVersions, 1) || *version < 2 {
+		step("version and variant scenarios: skipped (re-import e2e/parameter-template, publish v1 and v2)")
+		return
+	}
+	renderRequest := func(request tembuilder.RenderRequest) (*tembuilder.RenderStatus, error) {
+		request.TemplateId, request.Parameters = template.Id, &cases.Valid
+		return client.Renders.CreateAndWait(ctx, request, wait)
+	}
+
+	step("omitted version and variant render the newest published version, base variant")
+	latest := must(renderRequest(tembuilder.RenderRequest{}))
+	check(strings.Contains(pdfText(must(client.Renders.DownloadFrom(ctx, latest))), fmt.Sprintf("version=[%d] variant=[base]", *version)), "latest render is not version %d, base", *version)
+
+	step("an explicit version and variant render exactly those")
+	pinned := must(renderRequest(tembuilder.RenderRequest{Version: tembuilder.Ptr[int32](1), Variant: tembuilder.Ptr("Marked")}))
+	check(strings.Contains(pdfText(must(client.Renders.DownloadFrom(ctx, pinned))), "version=[1] variant=[marked]"), "pinned render is not version 1, Marked")
+
+	step("rejected: a variant the version does not declare")
+	_, err := client.Renders.Create(ctx, tembuilder.RenderRequest{TemplateId: template.Id, Version: tembuilder.Ptr[int32](1), Variant: tembuilder.Ptr("marked"), Parameters: &cases.Valid})
+	var apiErr *tembuilder.APIError
+	check(errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusBadRequest && apiErr.Code == "COMMON_VALIDATION" &&
+		slices.ContainsFunc(apiErr.Details, func(detail string) bool { return strings.HasPrefix(detail, `variant: "marked"`) }),
+		"unknown variant: got %v, want 400 COMMON_VALIDATION", err)
 }
 
 func main() {

@@ -238,7 +238,13 @@
         }
       },
       "label": "Parameter coverage",
-      "props": []
+      "props": [
+        {
+          "name": "marker",
+          "type": "text",
+          "value": "base"
+        }
+      ]
     }
   },
   "variants": [
@@ -256,6 +262,23 @@
       },
       "name": "Base",
       "override": {}
+    },
+    {
+      "base": false,
+      "name": "Marked",
+      "override": {
+        "sections": {
+          "coverage": {
+            "props": [
+              {
+                "name": "marker",
+                "type": "text",
+                "value": "marked"
+              }
+            ]
+          }
+        }
+      }
     }
   ]
 }

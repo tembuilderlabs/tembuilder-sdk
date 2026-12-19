@@ -62,8 +62,12 @@ vectors. With `TEMBUILDER_API_KEY`, `TEMBUILDER_BASE_URL`,
 `TEMBUILDER_SMOKE_TEMPLATE` and `TEMBUILDER_PARAMETER_TEMPLATE` set it also
 renders real PDFs: account, template input, list, render, wait, download
 through the signed `file_url` and through the API, render log, 404/401 errors,
-and the parameter scenarios of `contract/parameters.json` (every parameter
-type, defaults only, a wrongly typed parameter that must fail).
+and the parameter scenarios of `contract/parameters.json`: the PDF text must
+show every parameter type exactly as sent, wrongly typed parameters must fail,
+and the version/variant scenarios check that an omitted version renders the
+newest published one, an explicit `version` + `variant` render exactly those,
+and an undeclared variant fails. The PDF text is read with `pdftotext`
+(`brew install poppler`).
 `REQUIRE_LIVE=1` makes a missing live environment fail.
 
 Live rendering never runs against production, so it never depends on a
@@ -77,7 +81,10 @@ keeps, or `make dev` itself in the background, plus the host renderer of
 `tembuilder-wa`), resets the key's workspace render quota in the local
 database and checks the smoke template is published. The parameter template is
 optional: until it is imported, the parameter scenarios are skipped with a
-warning instead of blocking the push.
+warning instead of blocking the push. Import it with both versions published
+(`./e2e/build-parameter-template.sh`, then Templates → Import, then publish
+v1 and v2): with only one published version the version/variant scenarios are
+skipped.
 
 `make hooks` enables `.githooks/pre-push`: a push to `main` first runs
 `make e2e-live`. The `tembuilder-be` pre-push hook runs
