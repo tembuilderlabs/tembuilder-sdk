@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/tembuilderlabs/tembuilder-sdk/compare/node/v0.6.0...node/v0.7.0) (2026-12-19)
+
+
+### Features
+
+* **api:** sync the render contract from tembuilder-be ([a192ff9](https://github.com/tembuilderlabs/tembuilder-sdk/commit/a192ff988fe2e1434eb1daa2b387a80ce42aecb7))
+
 ## [0.6.0](https://github.com/tembuilderlabs/tembuilder-sdk/compare/node/v0.5.0...node/v0.6.0) (2026-12-08)
 
 
