@@ -38,7 +38,7 @@ dev = [
   "pytest-cov==7.1.0",
   "anyio==4.16.0",
   "ruff==0.17.7",
-  "mypy==1.18.2",
+  "mypy==2.5.0",
 ]
 
 [tool.hatch.build.targets.wheel]
