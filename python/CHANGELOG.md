@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/tembuilderlabs/tembuilder-sdk/compare/python/v0.7.1...python/v0.7.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **ci:** isolate SDK release checks from production ([05246cb](https://github.com/tembuilderlabs/tembuilder-sdk/commit/05246cbd303fc4c960dbe888615af29e3a11670b))
+
 ## [0.7.1](https://github.com/tembuilderlabs/tembuilder-sdk/compare/python/v0.7.0...python/v0.7.1) (2026-12-19)
 
 
