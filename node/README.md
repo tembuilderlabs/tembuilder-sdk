@@ -166,3 +166,9 @@ app.post('/webhooks/tembuilder', express.raw({ type: 'application/json' }), (req
 Pass the raw body, never a re-serialized object. Timestamps older than
 5 minutes are rejected (`toleranceSeconds`). Deduplicate by
 `Tembuilder-Delivery-Id`: deliveries are at-least-once.
+
+## Testing from source
+
+`make e2e` checks the packaged SDK in a fresh app without Tembuilder API
+credentials. For PDF rendering tests against a local stack, see the
+[contributing guide](https://github.com/tembuilderlabs/tembuilder-sdk/blob/main/CONTRIBUTING.md#end-to-end-the-packages-as-users-get-them).

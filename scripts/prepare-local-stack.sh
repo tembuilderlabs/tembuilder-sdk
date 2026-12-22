@@ -4,7 +4,7 @@
 # hook). Live tests never use production: they run against the local backend
 # from the sibling tembuilder-be checkout.
 #
-#   scripts/prepare-local-stack.sh ./e2e/run.sh all local
+#   scripts/prepare-local-stack.sh ./e2e/run.sh all local --live
 #
 #   1. loads the git-ignored .env.smoke (see .env.smoke.example);
 #   2. makes the local public API reachable, starting the stack if needed
@@ -29,10 +29,10 @@ set -a; . "$root/.env.smoke"; set +a
 for name in TEMBUILDER_API_KEY TEMBUILDER_BASE_URL TEMBUILDER_SMOKE_TEMPLATE; do
   [ -n "${!name:-}" ] || { echo "$name is not set in .env.smoke" >&2; exit 1; }
 done
-case "$TEMBUILDER_BASE_URL" in
-  http://localhost:*|http://127.0.0.1:*) ;;
-  *) echo "TEMBUILDER_BASE_URL must be the local stack (http://localhost:<port>), not $TEMBUILDER_BASE_URL" >&2; exit 1 ;;
-esac
+if [[ ! "$TEMBUILDER_BASE_URL" =~ ^http://(localhost|127\.0\.0\.1):[0-9]+$ ]]; then
+  echo 'TEMBUILDER_BASE_URL must point to the local stack (http://localhost:<port> or http://127.0.0.1:<port>).' >&2
+  exit 1
+fi
 [ -x "$stack" ] || { echo "tembuilder-be not found at $BE_DIR: set BE_DIR." >&2; exit 1; }
 # The parameter scenarios read the rendered PDF's text to prove it shows the
 # request's version, variant and parameters.
@@ -58,5 +58,4 @@ if [ -z "${TEMBUILDER_PARAMETER_TEMPLATE:-}" ] || ! published "$TEMBUILDER_PARAM
 fi
 echo "-> local stack ready for the live e2e"
 
-export REQUIRE_LIVE=1
 [ "$#" -eq 0 ] || exec "$@"

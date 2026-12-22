@@ -64,9 +64,7 @@ breaking:
 	./scripts/check-breaking.sh $(BASE)
 
 # Installs each SDK into a brand-new app (packed tarball, built wheel, local
-# module) and runs it like a user would. Offline checks always run; with
-# TEMBUILDER_API_KEY, TEMBUILDER_BASE_URL, TEMBUILDER_SMOKE_TEMPLATE and
-# TEMBUILDER_PARAMETER_TEMPLATE it also renders real PDFs. See e2e/run.sh.
+# module) and runs it like a user would, without calling the Tembuilder API.
 e2e:
 	./e2e/run.sh all local
 
@@ -74,16 +72,16 @@ e2e:
 # starts the stack if needed, resets the local render quota and loads the
 # git-ignored .env.smoke; a live flow that cannot run fails instead of skipping.
 e2e-live:
-	./scripts/prepare-local-stack.sh ./e2e/run.sh all local
+	./scripts/prepare-local-stack.sh ./e2e/run.sh all local --live
 
 # The SDK versions users already installed (npm, PyPI, Go proxy) against the
 # local stack: catches a backend change that would break existing apps. The
 # tembuilder-be pre-push hook runs this.
 e2e-live-published:
 	./scripts/prepare-local-stack.sh sh -c '\
-	  ./e2e/run.sh node $(or $(NODE_VERSION),latest) && \
-	  ./e2e/run.sh python $(or $(PYTHON_VERSION),latest) && \
-	  ./e2e/run.sh go $(or $(GO_VERSION),latest)'
+	  ./e2e/run.sh node $(or $(NODE_VERSION),latest) --live && \
+	  ./e2e/run.sh python $(or $(PYTHON_VERSION),latest) --live && \
+	  ./e2e/run.sh go $(or $(GO_VERSION),latest) --live'
 
 # Enables .githooks (pre-push runs make e2e-live before a push to main).
 hooks:

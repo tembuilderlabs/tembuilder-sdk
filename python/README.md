@@ -159,3 +159,9 @@ Pass the raw body bytes. Timestamps outside ±300 s are rejected.
 The SDK follows [Semantic Versioning](https://semver.org). Before 1.0, a minor
 release may contain breaking changes; patch releases never do. Each release
 is tagged in this repository and listed in the changelog.
+
+## Testing from source
+
+`make e2e` checks the packaged SDK in a fresh app without Tembuilder API
+credentials. For PDF rendering tests against a local stack, see the
+[contributing guide](https://github.com/tembuilderlabs/tembuilder-sdk/blob/main/CONTRIBUTING.md#end-to-end-the-packages-as-users-get-them).

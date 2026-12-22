@@ -6,20 +6,33 @@
 #   e2e/run.sh <node|python|go> <X.Y.Z>        # that version from npm / PyPI / the Go proxy
 #   e2e/run.sh <node|python|go|all> latest     # the newest published version
 #
-# Offline checks always run. With TEMBUILDER_API_KEY, TEMBUILDER_BASE_URL,
-# TEMBUILDER_SMOKE_TEMPLATE and TEMBUILDER_PARAMETER_TEMPLATE (the imported
-# e2e/parameter-template) set, each app also renders real PDFs; REQUIRE_LIVE=1
-# turns a missing live environment into a failure.
+# Package checks run without API credentials. Use --live via make e2e-live
+# or make e2e-live-published to also render PDFs against the local stack.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-language="${1:?usage: e2e/run.sh <node|python|go|all> <local|latest|X.Y.Z>}"
-source="${2:?usage: e2e/run.sh <node|python|go|all> <local|latest|X.Y.Z>}"
+usage="usage: e2e/run.sh <node|python|go|all> <local|latest|X.Y.Z> [--live]"
+if (( $# < 2 || $# > 3 )) || [[ $# == 3 && "$3" != --live ]]; then
+  echo "$usage" >&2
+  exit 2
+fi
+language="$1"
+source="$2"
 export WEBHOOK_VECTORS="$root/contract/webhooks.json"
 export PARAMETER_CASES="$root/contract/parameters.json"
 
+if [[ "${3:-}" == --live ]]; then
+  if [[ ! "${TEMBUILDER_BASE_URL:-}" =~ ^http://(localhost|127\.0\.0\.1):[0-9]+$ ]]; then
+    echo 'Live E2E requires TEMBUILDER_BASE_URL on the local stack (http://localhost:<port> or http://127.0.0.1:<port>).' >&2
+    exit 2
+  fi
+  export REQUIRE_LIVE=1
+else
+  unset REQUIRE_LIVE TEMBUILDER_API_KEY TEMBUILDER_BASE_URL TEMBUILDER_SMOKE_TEMPLATE TEMBUILDER_PARAMETER_TEMPLATE
+fi
+
 if [ "$language" = all ]; then
-  for each in node python go; do "$0" "$each" "$source"; done
+  for each in node python go; do "$0" "$each" "${@:2}"; done
   exit 0
 fi
 
